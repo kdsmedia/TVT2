@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.altomedia.tvtindo.databinding.ActivityMainBinding
 import com.altomedia.tvtindo.data.datastore.SettingsPreferences
@@ -146,7 +147,7 @@ class MainActivity : AppCompatActivity() {
             settingsPreferences.bannerUrisFlow.collect { uriStr ->
                 if (!uriStr.isNullOrEmpty()) {
                     try {
-                        safeSetImageUri(binding.imgBanner, Uri.parse(uriStr))
+                        safeSetImageUri(binding.imgBanner, uriStr.toUri())
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
