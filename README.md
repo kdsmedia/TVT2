@@ -46,6 +46,10 @@ Launcher mengecek rilis terbaru di GitHub Releases saat dibuka, lalu mengulangin
 setiap 6 jam selama aplikasi berjalan. Bila ada versi lebih baru, popup pembaruan
 muncul sendiri.
 
+Rilis aktif: **[v1.0.1](https://github.com/kdsmedia/TVT2/releases/latest)**.
+Unduh `TVT-v1.0.1.apk` dari halaman rilis tersebut. Berkas `.aab` **tidak bisa
+dipasang manual** — kalau dibuka di TV box, Android akan bilang "Paket tidak valid".
+
 Alur yang dilihat pengguna:
 
 1. Popup **"Pembaruan tersedia vX.Y.Z"** berisi catatan rilis.

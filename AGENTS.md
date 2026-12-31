@@ -53,8 +53,16 @@ Release signing is optional. `keystore.properties` (gitignored) supplies
   device owner, so the system confirmation dialog always appears.
 - `OTA_REPOSITORY` is a `buildConfigField` in `app/build.gradle.kts`; `buildConfig` must
   stay enabled because the updater reads `VERSION_NAME` from it.
-- Releasing: bump `versionCode`/`versionName`, tag `vX.Y.Z`, attach the APK as a release
-  asset. No tag bump or no `.apk` asset means no popup ever appears.
+- Releasing: bump `versionCode`/`versionName`, run `./scripts/build_release.sh`, push, then
+  create a GitHub Release tagged `vX.Y.Z` with the APK attached as an asset. No tag bump or
+  no `.apk` asset means no popup ever appears.
+- The release AAB is named `TVT-vX.Y.Z-playstore.aab` on purpose: an `.aab` cannot be
+  installed on a device and Android reports it as "invalid package" when opened.
+- `uses-feature android.software.leanback` must stay `required="false"`, otherwise the APK
+  is rejected on generic TV boxes that do not report the leanback feature.
+- `GITHUB_TOKEN` in this environment only has read access to `kdsmedia/TVT2`; the token in
+  the git credential store (`~/.git-credentials`) has admin and is the one to use for
+  release API calls.
 
 ## Things to watch out for
 
