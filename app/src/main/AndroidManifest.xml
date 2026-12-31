@@ -48,11 +48,24 @@
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
             android:theme="@style/Theme.UniTVLauncher">
+            <!-- Sebagai layar utama (launcher) -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <!-- Kategori ini menjadikan aplikasi sebagai Launcher -->
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- Ikon di laci aplikasi HP / Android biasa.
+                 Filter terpisah: MAIN+LAUNCHER tidak cocok dengan filter yang
+                 hanya berisi HOME, jadi kategorinya tidak boleh digabung. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Entri di layar utama Android TV -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
