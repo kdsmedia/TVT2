@@ -1,0 +1,33 @@
+Disclaimer TVT Launcher
+
+1. PENYEDIAAN APLIKASI
+Aplikasi ini disediakan apa adanya (as is) dan sebagaimana tersedia
+(as available), tanpa jaminan apa pun, baik tersurat maupun tersirat,
+termasuk namun tidak terbatas pada jaminan kelayakan untuk tujuan
+tertentu dan tidak adanya pelanggaran hak pihak lain.
+
+2. HUBUNGAN DENGAN PIHAK KETIGA
+TVT Launcher dikembangkan secara independen oleh ALTOMEDIA. Aplikasi ini
+tidak berafiliasi dengan, tidak disponsori oleh, dan tidak didukung oleh
+Netflix, YouTube, Google, atau merek lain yang mungkin muncul sebagai
+pintasan. Seluruh merek dagang adalah milik pemiliknya masing-masing.
+
+3. KONTEN PIHAK KETIGA
+Aplikasi, layanan, dan konten pihak ketiga yang dibuka melalui launcher
+ini sepenuhnya dikelola oleh penyedianya. Kami tidak mengendalikan dan
+tidak bertanggung jawab atas ketersediaan, isi, kebijakan, maupun
+perubahan layanan tersebut.
+
+4. TANGGUNG JAWAB PENGGUNA
+Pengguna bertanggung jawab untuk memastikan bahwa penggunaan perangkat,
+aplikasi, dan konten mematuhi hukum serta ketentuan layanan yang berlaku
+di wilayah masing-masing.
+
+5. BATASAN TANGGUNG JAWAB
+Sejauh diizinkan oleh hukum yang berlaku, ALTOMEDIA tidak bertanggung
+jawab atas kerugian langsung maupun tidak langsung, kehilangan data,
+atau kerusakan perangkat yang timbul dari penggunaan aplikasi ini.
+
+6. PEMBARUAN
+Pembaruan dapat menambah, mengubah, atau menghapus fitur tanpa
+pemberitahuan sebelumnya. Penggunaan versi terbaru dianjurkan.

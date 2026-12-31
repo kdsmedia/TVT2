@@ -74,5 +74,22 @@ Catatan teknis:
 
 Tanpa tag yang naik atau tanpa asset `.apk`, popup tidak akan pernah muncul.
 
+## ℹ️ Menu Tentang
+
+Kartu **Info** (ikon paling kanan pada baris kartu) membuka dialog Tentang yang berisi:
+
+| Menu | Isi |
+|---|---|
+| Tentang Aplikasi | Deskripsi singkat TVT Launcher dan pengembangnya |
+| Kebijakan Privasi | Data apa yang dibaca/disimpan, akses internet, izin, tanpa iklan dan analitik |
+| Disclaimer | Status "as is", tidak berafiliasi dengan pihak ketiga, batasan tanggung jawab |
+| Hubungi Kami | Membuka aplikasi email perangkat; alamat email tidak pernah ditampilkan di layar |
+| Beri Rating di Play Store | Membuka halaman Play Store aplikasi, dengan fallback ke browser |
+| Versi Build Aplikasi | Nama paket, versi, kode versi, minSdk, targetSdk, dan versi Android perangkat |
+
+Teks panjang disimpan di `app/src/main/res/raw/` (`tentang.txt`, `kebijakan_privasi.txt`,
+`disclaimer.txt`) supaya mudah diperbarui tanpa menyentuh kode. Versi yang tampil dibaca
+dari `BuildConfig`, jadi otomatis ikut saat `versionName`/`versionCode` dinaikkan.
+
 ## 👨‍💻 Kontribusi
 Segera hadir versi baru...

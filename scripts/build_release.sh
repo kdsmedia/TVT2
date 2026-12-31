@@ -75,7 +75,10 @@ fi
 
 say "[4/5] Menyalin artifact..."
 mkdir -p ALTOMEDIA/release
-APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+APK=$(ls app/build/outputs/apk/release/app-release.apk 2>/dev/null | head -1)
+if [ -z "$APK" ]; then
+    APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+fi
 AAB=$(ls app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
 if [ -n "$APK" ]; then
     cp -v "$APK" "ALTOMEDIA/release/TVT-v${VERSION_NAME}.apk" | tee -a "$LOG"

@@ -1,0 +1,46 @@
+Kebijakan Privasi TVT Launcher
+Terakhir diperbarui: Januari 2026
+
+Kami menghormati privasi Anda. Bagian ini menjelaskan data apa yang
+digunakan aplikasi dan bagaimana data tersebut diperlakukan.
+
+1. DATA YANG DIBACA APLIKASI
+- Daftar aplikasi yang terpasang di perangkat, dibaca hanya untuk
+  menampilkan grid aplikasi pada layar utama.
+- Daftar aplikasi tidak pernah dikirim ke server mana pun dan tidak
+  disimpan di luar perangkat Anda.
+
+2. DATA YANG DISIMPAN DI PERANGKAT
+- Pilihan aplikasi favorit, gambar banner, dan preferensi tampilan
+  disimpan di penyimpanan internal aplikasi pada perangkat Anda.
+- Data ini terhapus ketika aplikasi dihapus atau datanya dibersihkan.
+
+3. AKSES INTERNET
+- Aplikasi hanya menghubungi api.github.com untuk memeriksa apakah ada
+  versi baru dari aplikasi ini.
+- Pemeriksaan tersebut tidak mengirim data pribadi, tidak memakai akun,
+  dan tidak memakai pengenal perangkat.
+- Berkas pembaruan diunduh dari GitHub ke penyimpanan privat aplikasi.
+
+4. IZIN YANG DIGUNAKAN
+- INTERNET dan ACCESS_NETWORK_STATE: memeriksa dan mengunduh pembaruan.
+- REQUEST_INSTALL_PACKAGES: memasang pembaruan yang Anda setujui.
+- Aplikasi tidak meminta akses lokasi, kamera, mikrofon, kontak, SMS,
+  maupun riwayat penelusuran.
+
+5. IKLAN DAN ANALITIK
+- Tidak ada iklan.
+- Tidak ada analitik, tidak ada pelacak pihak ketiga, dan tidak ada
+  penjualan data ke pihak mana pun.
+
+6. APLIKASI PIHAK KETIGA
+- Aplikasi yang Anda buka dari launcher ini memiliki kebijakan privasi
+  masing-masing. Kebijakan mereka berada di luar kendali kami.
+
+7. PERUBAHAN KEBIJAKAN
+- Jika kebijakan ini berubah, versi terbaru akan disertakan pada
+  pembaruan aplikasi berikutnya.
+
+8. HUBUNGI KAMI
+- Pertanyaan tentang privasi dapat disampaikan melalui menu Hubungi Kami
+  pada layar Tentang aplikasi.

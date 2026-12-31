@@ -1,0 +1,15 @@
+TVT Launcher adalah launcher Android TV yang dikembangkan oleh ALTOMEDIA untuk
+memudahkan pengguna mengakses aplikasi favorit langsung dari layar utama.
+
+FITUR UTAMA
+- Grid semua aplikasi yang terpasang di perangkat
+- Tiga pintasan aplikasi favorit yang dapat diganti kapan saja
+- Banner kustom yang bisa diganti dari galeri perangkat
+- Pemeriksaan pembaruan otomatis langsung dari dalam aplikasi
+- Tanpa iklan dan tanpa pelacakan
+
+INFORMASI
+Pengembang : ALTOMEDIA
+Lokasi      : Karawang, Jawa Barat, Indonesia
+
+Terima kasih telah menggunakan TVT Launcher.

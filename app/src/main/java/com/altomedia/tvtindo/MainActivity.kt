@@ -3,11 +3,14 @@ package com.altomedia.tvtindo
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
@@ -22,6 +25,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.annotation.RawRes
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -151,6 +155,7 @@ class MainActivity : AppCompatActivity() {
         binding.cardApp3.setupTVFocusAnimation()
         binding.cardSettings.setupTVFocusAnimation()
         binding.cardStore.setupTVFocusAnimation()
+        binding.cardInfo.setupTVFocusAnimation()
 
         binding.btnWifi.setupTVFocusAnimation()
         binding.btnCast.setupTVFocusAnimation()
@@ -311,6 +316,89 @@ class MainActivity : AppCompatActivity() {
 
         binding.cardSettings.setOnClickListener { abrirConfiguracaoSegura(Settings.ACTION_SETTINGS) }
         binding.cardStore.setOnClickListener { abrirApp("com.android.vending") }
+        binding.cardInfo.setOnClickListener { mostrarSobre() }
+    }
+
+    private fun mostrarSobre() {
+        val view = layoutInflater.inflate(R.layout.dialog_about, null)
+        view.findViewById<TextView>(R.id.aboutSubtitle).text =
+            getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+
+        view.findViewById<View>(R.id.itemAbout).setOnClickListener {
+            mostrarTexto(getString(R.string.about_app_title), lerTexto(R.raw.tentang))
+        }
+        view.findViewById<View>(R.id.itemPrivacy).setOnClickListener {
+            mostrarTexto(getString(R.string.about_privacy_title), lerTexto(R.raw.kebijakan_privasi))
+        }
+        view.findViewById<View>(R.id.itemDisclaimer).setOnClickListener {
+            mostrarTexto(getString(R.string.about_disclaimer_title), lerTexto(R.raw.disclaimer))
+        }
+        view.findViewById<View>(R.id.itemContact).setOnClickListener { contatarSuporte() }
+        view.findViewById<View>(R.id.itemRating).setOnClickListener { avaliarNoPlayStore() }
+        view.findViewById<View>(R.id.itemBuild).setOnClickListener { mostrarVersaoBuild() }
+
+        AlertDialog.Builder(this)
+            .setView(view)
+            .setNegativeButton(R.string.about_close, null)
+            .show()
+    }
+
+    private fun lerTexto(@RawRes rawId: Int): String =
+        resources.openRawResource(rawId).bufferedReader().use { it.readText().trim() }
+
+    private fun mostrarTexto(titulo: String, corpo: String) {
+        val view = layoutInflater.inflate(R.layout.dialog_about_text, null)
+        view.findViewById<TextView>(R.id.textBody).text = corpo
+        AlertDialog.Builder(this)
+            .setTitle(titulo)
+            .setView(view)
+            .setPositiveButton(R.string.about_close, null)
+            .show()
+    }
+
+    private fun mostrarVersaoBuild() {
+        val corpo = listOf(
+            getString(R.string.about_build_package, packageName),
+            getString(R.string.about_build_version, BuildConfig.VERSION_NAME),
+            getString(R.string.about_build_code, BuildConfig.VERSION_CODE),
+            getString(R.string.about_build_min, BuildConfig.MIN_SDK),
+            getString(R.string.about_build_target, BuildConfig.TARGET_SDK),
+            getString(R.string.about_build_device, Build.VERSION.RELEASE, Build.VERSION.SDK_INT)
+        ).joinToString("\n")
+        mostrarTexto(getString(R.string.about_build_info_title), corpo)
+    }
+
+    /** Alamat email tidak pernah ditampilkan di layar, hanya dipakai untuk membuka aplikasi email. */
+    private fun contatarSuporte() {
+        val intent = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL".toUri()).apply {
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contact_subject))
+            putExtra(Intent.EXTRA_TEXT, getString(R.string.contact_body, BuildConfig.VERSION_NAME))
+        }
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // getSystemService(Class) baru ada di API 23, sedangkan minSdk 21.
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboard?.setPrimaryClip(ClipData.newPlainText("email", SUPPORT_EMAIL))
+            Toast.makeText(this, R.string.contact_copied, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun avaliarNoPlayStore() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri()))
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        "https://play.google.com/store/apps/details?id=$packageName".toUri()
+                    )
+                )
+            } catch (ex: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.rating_unavailable, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun mostrarSeletor(slot: Int) {
@@ -328,7 +416,8 @@ class MainActivity : AppCompatActivity() {
                     focusedView == binding.cardApp2 ||
                     focusedView == binding.cardApp3 ||
                     focusedView == binding.cardSettings ||
-                    focusedView == binding.cardStore) {
+                    focusedView == binding.cardStore ||
+                    focusedView == binding.cardInfo) {
 
                     scrollToAppGrid()
 
@@ -501,6 +590,7 @@ class MainActivity : AppCompatActivity() {
         const val OTA_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
         const val OTA_MIN_RECHECK_MS = 60 * 60 * 1000L
         const val OTA_NOTES_LIMIT = 600
+        const val SUPPORT_EMAIL = "altomediaindonesia@gmail.com"
     }
 }
 

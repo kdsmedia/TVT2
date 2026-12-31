@@ -22,4 +22,26 @@
     <string name="ota_file_missing">Berkas pembaruan tidak ditemukan. Coba lagi.</string>
     <string name="ota_allow_install">Izinkan TVT memasang aplikasi, lalu coba lagi.</string>
     <string name="ota_install_failed">Tidak dapat membuka pemasang aplikasi.</string>
+
+    <!-- Menu Tentang aplikasi -->
+    <string name="content_desc_info">Ikon Info</string>
+    <string name="about_version">Versi %1$s (build %2$d)</string>
+    <string name="about_close">Tutup</string>
+    <string name="about_app_title">Tentang Aplikasi</string>
+    <string name="about_privacy_title">Kebijakan Privasi</string>
+    <string name="about_disclaimer_title">Disclaimer</string>
+    <string name="about_contact_title">Hubungi Kami</string>
+    <string name="about_rating_title">Beri Rating di Play Store</string>
+    <string name="about_build_title">Versi Build Aplikasi</string>
+    <string name="about_build_info_title">Informasi Build</string>
+    <string name="about_build_package">Nama paket: %1$s</string>
+    <string name="about_build_version">Versi: %1$s</string>
+    <string name="about_build_code">Kode versi: %1$d</string>
+    <string name="about_build_min">Android minimum: API %1$d</string>
+    <string name="about_build_target">Target SDK: API %1$d</string>
+    <string name="about_build_device">Android perangkat: %1$s (API %2$d)</string>
+    <string name="contact_subject">Dukungan TVT Launcher</string>
+    <string name="contact_body">Halo ALTOMEDIA, saya memakai TVT Launcher versi %1$s.&#10;&#10;</string>
+    <string name="contact_copied">Alamat email dukungan disalin. Tempel di aplikasi email Anda.</string>
+    <string name="rating_unavailable">Play Store tidak tersedia di perangkat ini.</string>
 </resources>

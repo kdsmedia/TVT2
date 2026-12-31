@@ -27,6 +27,9 @@ android {
         versionName = "1.0.0"
         // Repo GitHub yang dipakai OTA: tag `vX.Y.Z` + asset `.apk` wajib ada.
         buildConfigField("String", "OTA_REPOSITORY", "\"kdsmedia/TVT2\"")
+        // Ditampilkan pada dialog "Versi Build Aplikasi".
+        buildConfigField("int", "MIN_SDK", minSdk.toString())
+        buildConfigField("int", "TARGET_SDK", targetSdk.toString())
     }
 
     signingConfigs {
