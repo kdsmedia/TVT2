@@ -1,6 +1,6 @@
 package com.altomedia.tvtindo
 
-import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,6 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     private var pkgSlot1 = "com.netflix.ninja"
     private var pkgSlot2 = "com.google.android.youtube.tv"
     private var pkgSlot3 = "com.unitv.player"
+    private var receiverRegistered = false
 
     // 1. PENDENGAR SISTEM: Mendeteksi saat Anda memasang/menghapus aplikasi
     private val packageReceiver = object : BroadcastReceiver() {
@@ -69,12 +71,10 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (currentFocus?.parent == binding.appsGridView) {
+                // Sebagai launcher, tombol BACK tidak boleh menutup aplikasi.
+                if (isFocusInAppGrid()) {
                     binding.mainScrollView.smoothScrollTo(0, 0)
                     binding.cardApp1.requestFocus()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
                 }
             }
         })
@@ -92,15 +92,19 @@ class MainActivity : AppCompatActivity() {
             addDataScheme("package")
         }
         ContextCompat.registerReceiver(this, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        receiverRegistered = true
     }
 
     override fun onDestroy() {
         super.onDestroy()
         // Membersihkan pendengar untuk menghemat memori saat menutup aplikasi
-        try {
-            unregisterReceiver(packageReceiver)
-        } catch (e: Exception) {
-            e.printStackTrace()
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(packageReceiver)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            receiverRegistered = false
         }
     }
 
@@ -171,13 +175,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnBluetooth.setOnClickListener { abrirConfiguracaoSegura(Settings.ACTION_BLUETOOTH_SETTINGS) }
         binding.btnCast.setOnClickListener { abrirConfiguracaoSegura(Settings.ACTION_DISPLAY_SETTINGS) } // Pengaturan Tampilan biasanya mencakup transmisi di TV Box
 
-        binding.cardBanner.setOnClickListener {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "image/*"
-            }
-            pickBannerImageLauncher.launch(intent)
-        }
+        binding.cardBanner.setOnClickListener { abrirSeletorDeImagem() }
 
         binding.cardApp1.setOnClickListener { abrirApp(pkgSlot1) }
         binding.cardApp1.setOnLongClickListener { mostrarSeletor(1); true }
@@ -209,11 +207,7 @@ class MainActivity : AppCompatActivity() {
                     focusedView == binding.cardSettings ||
                     focusedView == binding.cardStore) {
 
-                    binding.mainScrollView.smoothScrollTo(0, 1080)
-
-                    binding.appsGridView.postDelayed({
-                        binding.appsGridView.getChildAt(0)?.requestFocus()
-                    }, 50)
+                    scrollToAppGrid()
 
                     return true
                 }
@@ -232,6 +226,38 @@ class MainActivity : AppCompatActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // Offset scroll memakai posisi view, bukan angka piksel tetap, agar tetap
+    // tepat di semua kepadatan layar TV.
+    private fun scrollToAppGrid() {
+        binding.mainScrollView.smoothScrollTo(0, binding.appsScreen.top)
+        binding.appsGridView.postDelayed({
+            if (currentFocus?.parent !== binding.appsGridView) {
+                binding.appsGridView.getChildAt(0)?.requestFocus()
+            }
+        }, 50)
+    }
+
+    private fun isFocusInAppGrid(): Boolean {
+        var view: View? = currentFocus
+        while (view != null) {
+            if (view.parent === binding.appsGridView) return true
+            view = view.parent as? View
+        }
+        return false
+    }
+
+    private fun abrirSeletorDeImagem() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        try {
+            pickBannerImageLauncher.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "Tidak ada aplikasi galeri di perangkat ini.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun safeSetImageUri(imageView: ImageView, uri: Uri) {
@@ -292,9 +318,16 @@ class MainActivity : AppCompatActivity() {
                         if (which == 0) {
                             abrirApp(app.packageName)
                         } else if (which == 1) {
-                            val uri = Uri.fromParts("package", app.packageName, null)
-                            val intent = Intent(Intent.ACTION_DELETE, uri)
-                            startActivity(intent)
+                            try {
+                                val uri = Uri.fromParts("package", app.packageName, null)
+                                startActivity(Intent(Intent.ACTION_DELETE, uri))
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Pengelola aplikasi tidak tersedia.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
                     }
                     .show()
@@ -321,10 +354,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun abrirApp(packageName: String) {
         val intent = packageManager.getLaunchIntentForPackage(packageName)
-        if (intent != null) {
-            startActivity(intent)
-        } else {
+        if (intent == null) {
             Toast.makeText(this, "Aplikasi tidak terpasang di TV ini.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka aplikasi.", Toast.LENGTH_SHORT).show()
         }
     }
 

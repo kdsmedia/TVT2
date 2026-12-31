@@ -29,7 +29,7 @@ Anda tidak perlu memahami kode untuk menggunakannya! Ikuti langkah-langkah berik
 
 
 1. Buka tab **[Releases](https://github.com/kdsmedia/TVT2/releases)** di sisi kanan halaman ini,
-2. Unduh file `.apk` dari versi terbaru (contoh: `TVT-Launcher-v1.0.apk`),
+2. Unduh file `.apk` dari versi terbaru (contoh: `TVT-v1.0.0.apk`),
 3. Pindahkan file ke **Flashdisk** atau kirim ke TV Anda via Wi-Fi menggunakan aplikasi *Send Files to TV*,
 4. Di TV Box Anda, buka **Pengelola File**(File Manager), klik `.apk`, lalu klik **Instal**,
 5. Tekan tombol "Home" (ikon rumah) di remote Anda, lalu pilih TVT Launcher sebagai launcher bawaan!

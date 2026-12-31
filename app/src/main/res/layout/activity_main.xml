@@ -288,6 +288,7 @@
 
             <!-- ================= LAYAR 2: SEMUA APLIKASI (GRID BAWAH) ================= -->
             <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/appsScreen"
                 android:layout_width="match_parent"
                 android:layout_height="1080dp"
                 android:paddingStart="48dp"
