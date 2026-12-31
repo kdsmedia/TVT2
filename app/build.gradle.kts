@@ -23,8 +23,8 @@ android {
         applicationId = "com.altomedia.tvtindo"
         minSdk = 21
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         // Repo GitHub yang dipakai OTA: tag `vX.Y.Z` + asset `.apk` wajib ada.
         buildConfigField("String", "OTA_REPOSITORY", "\"kdsmedia/TVT2\"")
         // Ditampilkan pada dialog "Versi Build Aplikasi".

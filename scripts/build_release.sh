@@ -86,7 +86,7 @@ else
     say "      APK tidak ditemukan di app/build/outputs/apk/release/"
 fi
 if [ -n "$AAB" ]; then
-    cp -v "$AAB" "ALTOMEDIA/release/TVT-v${VERSION_NAME}.aab" | tee -a "$LOG"
+    cp -v "$AAB" "ALTOMEDIA/release/TVT-v${VERSION_NAME}-playstore.aab" | tee -a "$LOG"
 else
     say "      AAB tidak ditemukan di app/build/outputs/bundle/release/"
 fi

@@ -1,0 +1,46 @@
+CARA MEMASANG TVT LAUNCHER
+==========================
+
+File di folder ini:
+
+  TVT-v1.0.0.apk            <-- PASANG INI di TV box / Android TV
+  TVT-v1.0.0-playstore.aab  <-- JANGAN dipasang manual, hanya untuk Play Console
+
+PENTING: file .aab BUKAN aplikasi yang bisa dipasang. Kalau file .aab dibuka
+di TV box, Android akan menampilkan pesan "Paket tidak valid". Itu normal,
+bukan kerusakan file. File .aab hanya untuk diunggah ke Google Play Console.
+
+
+LANGKAH PEMASANGAN
+------------------
+1. Salin TVT-v1.0.0.apk ke TV box (USB flashdisk, Google Drive, atau kirim
+   lewat aplikasi pengirim file).
+2. Buka aplikasi pengelola file di TV box, pilih file APK tersebut.
+3. Jika muncul peringatan, izinkan "Instal aplikasi tidak dikenal" untuk
+   aplikasi pengelola file tersebut.
+4. Tekan Instal.
+
+Bila sebelumnya sudah pernah ada TVT terpasang dengan kunci tanda tangan
+berbeda, hapus dulu aplikasi lama, baru pasang yang baru.
+
+
+CEK KEUTUHAN FILE
+-----------------
+Jika instalasi gagal, pastikan file tidak rusak saat diunduh atau disalin.
+Bandingkan SHA-256 file APK dengan nilai berikut:
+
+  d29d978091c4d8cff991954e889cfa94c05299715a008492eec3079245ceda5e
+
+Di Windows (PowerShell):
+  Get-FileHash .\TVT-v1.0.0.apk -Algorithm SHA256
+
+Di Linux/macOS:
+  sha256sum TVT-v1.0.0.apk
+
+
+SYARAT PERANGKAT
+----------------
+- Android 5.0 (API 21) atau lebih baru
+- Arsitektur: arm64-v8a, armeabi-v7a, x86, atau x86_64
+- Tidak wajib punya fitur Android TV (leanback), jadi bisa dipasang di
+  TV box Android biasa

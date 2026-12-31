@@ -12,8 +12,10 @@
     <!-- OTA: mengizinkan pemasangan APK pembaruan yang diunduh sendiri -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Menandai bahwa ini aplikasi TV dan tidak memerlukan sentuhan -->
-    <uses-feature android:name="android.software.leanback" android:required="true" />
+    <!-- Menandai bahwa ini aplikasi TV dan tidak memerlukan sentuhan.
+         leanback dibuat opsional: banyak TV box murah tidak melaporkan fitur ini
+         sehingga instalasi APK ditolak bila required="true". -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- Aksesoris opsional: TV dengan Ethernet hanya, dan remote tanpa Bluetooth, tetap didukung-->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
