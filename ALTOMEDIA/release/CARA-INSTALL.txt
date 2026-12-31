@@ -3,8 +3,8 @@ CARA MEMASANG TVT LAUNCHER
 
 File di folder ini:
 
-  TVT-v1.0.0.apk            <-- PASANG INI di TV box / Android TV
-  TVT-v1.0.0-playstore.aab  <-- JANGAN dipasang manual, hanya untuk Play Console
+  TVT-v1.0.1.apk            <-- PASANG INI di TV box / Android TV
+  TVT-v1.0.1-playstore.aab  <-- JANGAN dipasang manual, hanya untuk Play Console
 
 PENTING: file .aab BUKAN aplikasi yang bisa dipasang. Kalau file .aab dibuka
 di TV box, Android akan menampilkan pesan "Paket tidak valid". Itu normal,
@@ -13,7 +13,7 @@ bukan kerusakan file. File .aab hanya untuk diunggah ke Google Play Console.
 
 LANGKAH PEMASANGAN
 ------------------
-1. Salin TVT-v1.0.0.apk ke TV box (USB flashdisk, Google Drive, atau kirim
+1. Salin TVT-v1.0.1.apk ke TV box (USB flashdisk, Google Drive, atau kirim
    lewat aplikasi pengirim file).
 2. Buka aplikasi pengelola file di TV box, pilih file APK tersebut.
 3. Jika muncul peringatan, izinkan "Instal aplikasi tidak dikenal" untuk
@@ -24,18 +24,26 @@ Bila sebelumnya sudah pernah ada TVT terpasang dengan kunci tanda tangan
 berbeda, hapus dulu aplikasi lama, baru pasang yang baru.
 
 
+PEMBARUAN OTA
+-------------
+Versi 1.0.1 sudah mendukung pembaruan otomatis. Setelah terpasang, aplikasi
+akan memeriksa rilis terbaru di GitHub dan menampilkan popup bila ada versi
+baru. Unduhan berjalan di latar belakang dan pemasangan dilakukan setelah
+Anda menyetujuinya.
+
+
 CEK KEUTUHAN FILE
 -----------------
 Jika instalasi gagal, pastikan file tidak rusak saat diunduh atau disalin.
 Bandingkan SHA-256 file APK dengan nilai berikut:
 
-  d29d978091c4d8cff991954e889cfa94c05299715a008492eec3079245ceda5e
+  1f47f35234f9f2c644a2c491c33abca53a0a70a5a6812dac00e18a2dddb30baf
 
 Di Windows (PowerShell):
-  Get-FileHash .\TVT-v1.0.0.apk -Algorithm SHA256
+  Get-FileHash .\TVT-v1.0.1.apk -Algorithm SHA256
 
 Di Linux/macOS:
-  sha256sum TVT-v1.0.0.apk
+  sha256sum TVT-v1.0.1.apk
 
 
 SYARAT PERANGKAT
