@@ -197,6 +197,8 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(this, downloadReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
         downloadReceiverRegistered = true
 
+        verificarInstalacaoPendente()
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
@@ -205,6 +207,19 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Unduhan bisa selesai saat launcher sudah ditutup; tanpa ini pembaruan tidak
+     * pernah terpasang karena receiver hanya hidup selama proses berjalan.
+     */
+    private fun verificarInstalacaoPendente() {
+        val apkVersion = OtaInstaller.downloadedApkVersion(this) ?: return
+        if (!isNewerVersion(apkVersion, BuildConfig.VERSION_NAME)) {
+            OtaInstaller.clearDownload(this)
+            return
+        }
+        instalarAtualizacao()
     }
 
     private suspend fun verificarAtualizacao() {

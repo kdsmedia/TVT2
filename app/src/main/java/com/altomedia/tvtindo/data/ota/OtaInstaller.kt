@@ -38,6 +38,17 @@ object OtaInstaller {
             ?.let { File(it, APK_NAME) }
             ?.takeIf { it.exists() }
 
+    /** Versi APK yang sudah terunduh, dibaca dari manifes APK itu sendiri. */
+    fun downloadedApkVersion(context: Context): String? {
+        val apk = downloadedApk(context) ?: return null
+        @Suppress("DEPRECATION")
+        return context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)?.versionName
+    }
+
+    fun clearDownload(context: Context) {
+        downloadedApk(context)?.delete()
+    }
+
     fun canInstallPackages(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
             context.packageManager.canRequestPackageInstalls()
