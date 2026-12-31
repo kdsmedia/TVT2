@@ -11,4 +11,15 @@
     <string name="content_desc_settings">Ikon Pengaturan</string>
     <string name="content_desc_store">Ikon Toko Aplikasi</string>
     <string name="title_all_apps">Semua Aplikasi</string>
+
+    <!-- OTA: popup pembaruan otomatis -->
+    <string name="ota_title">Pembaruan tersedia v%1$s</string>
+    <string name="ota_update_now">Perbarui sekarang</string>
+    <string name="ota_later">Nanti</string>
+    <string name="ota_notes_fallback">Perbaikan bug dan peningkatan performa.</string>
+    <string name="ota_downloading">Mengunduh pembaruan…</string>
+    <string name="ota_download_failed">Gagal memulai unduhan pembaruan.</string>
+    <string name="ota_file_missing">Berkas pembaruan tidak ditemukan. Coba lagi.</string>
+    <string name="ota_allow_install">Izinkan TVT memasang aplikasi, lalu coba lagi.</string>
+    <string name="ota_install_failed">Tidak dapat membuka pemasang aplikasi.</string>
 </resources>

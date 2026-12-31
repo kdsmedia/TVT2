@@ -1,5 +1,6 @@
 package com.altomedia.tvtindo
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -23,9 +24,16 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.altomedia.tvtindo.databinding.ActivityMainBinding
 import com.altomedia.tvtindo.data.datastore.SettingsPreferences
+import com.altomedia.tvtindo.data.ota.OtaInstaller
+import com.altomedia.tvtindo.data.ota.OtaRelease
+import com.altomedia.tvtindo.data.ota.OtaUpdateManager
+import com.altomedia.tvtindo.data.ota.isNewerVersion
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -37,6 +45,21 @@ class MainActivity : AppCompatActivity() {
     private var pkgSlot2 = "com.google.android.youtube.tv"
     private var pkgSlot3 = "com.unitv.player"
     private var receiverRegistered = false
+    private var downloadReceiverRegistered = false
+
+    private val otaUpdateManager by lazy { OtaUpdateManager(BuildConfig.OTA_REPOSITORY) }
+    private var updateDialog: AlertDialog? = null
+    private var pendingDownloadId = -1L
+    private var lastOtaCheckAt = 0L
+
+    private val downloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+            if (id != pendingDownloadId) return
+            pendingDownloadId = -1L
+            instalarAtualizacao()
+        }
+    }
 
     // 1. PENDENGAR SISTEM: Mendeteksi saat Anda memasang/menghapus aplikasi
     private val packageReceiver = object : BroadcastReceiver() {
@@ -94,10 +117,22 @@ class MainActivity : AppCompatActivity() {
         }
         ContextCompat.registerReceiver(this, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         receiverRegistered = true
+
+        iniciarOta()
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        updateDialog?.dismiss()
+        updateDialog = null
+        if (downloadReceiverRegistered) {
+            try {
+                unregisterReceiver(downloadReceiver)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            downloadReceiverRegistered = false
+        }
         // Membersihkan pendengar untuk menghemat memori saat menutup aplikasi
         if (receiverRegistered) {
             try {
@@ -156,7 +191,79 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // 2. FUNGSI AMAN: Mencegah crash bila TV Box tidak memiliki pintasan langsung
+    // ===================== OTA: popup pembaruan otomatis ====================
+    private fun iniciarOta() {
+        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        ContextCompat.registerReceiver(this, downloadReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        downloadReceiverRegistered = true
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    verificarAtualizacao()
+                    delay(OTA_CHECK_INTERVAL_MS)
+                }
+            }
+        }
+    }
+
+    private suspend fun verificarAtualizacao() {
+        // Aktivitas bisa START berkali-kali; batasi panggilan API agar tidak kena rate limit.
+        val now = System.currentTimeMillis()
+        if (now - lastOtaCheckAt < OTA_MIN_RECHECK_MS) return
+        lastOtaCheckAt = now
+
+        val release = otaUpdateManager.fetchLatest() ?: return
+        if (!isNewerVersion(release.version, BuildConfig.VERSION_NAME)) return
+        if (settingsPreferences.skippedUpdateVersion() == release.version) return
+        mostrarDialogoAtualizacao(release)
+    }
+
+    private fun mostrarDialogoAtualizacao(release: OtaRelease) {
+        if (isFinishing || isDestroyed) return
+        if (updateDialog?.isShowing == true) return
+        val notas = release.notes.ifBlank { getString(R.string.ota_notes_fallback) }
+        updateDialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.ota_title, release.version))
+            .setMessage(notas.take(OTA_NOTES_LIMIT))
+            .setPositiveButton(R.string.ota_update_now) { _, _ -> baixarAtualizacao(release) }
+            .setNegativeButton(R.string.ota_later) { _, _ ->
+                lifecycleScope.launch { settingsPreferences.saveSkippedUpdate(release.version) }
+            }
+            .show()
+    }
+
+    private fun baixarAtualizacao(release: OtaRelease) {
+        try {
+            pendingDownloadId = OtaInstaller.enqueueDownload(this, release.apkUrl)
+            Toast.makeText(this, R.string.ota_downloading, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.ota_download_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun instalarAtualizacao() {
+        val apk = OtaInstaller.downloadedApk(this)
+        if (apk == null || apk.length() == 0L) {
+            Toast.makeText(this, R.string.ota_file_missing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!OtaInstaller.canInstallPackages(this)) {
+            Toast.makeText(this, R.string.ota_allow_install, Toast.LENGTH_LONG).show()
+            try {
+                startActivity(OtaInstaller.unknownSourcesSettingsIntent(this))
+            } catch (e: Exception) {
+                abrirConfiguracaoSegura(Settings.ACTION_SECURITY_SETTINGS)
+            }
+            return
+        }
+        try {
+            OtaInstaller.install(this, apk)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.ota_install_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun abrirConfiguracaoSegura(action: String, fallbackAction: String = Settings.ACTION_SETTINGS) {
         try {
             startActivity(Intent(action))
@@ -373,6 +480,12 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             imageView.setImageResource(R.drawable.ic_launcher_foreground)
         }
+    }
+
+    private companion object {
+        const val OTA_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
+        const val OTA_MIN_RECHECK_MS = 60 * 60 * 1000L
+        const val OTA_NOTES_LIMIT = 600
     }
 }
 

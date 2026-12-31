@@ -17,14 +17,16 @@ val hasReleaseKeystore = releaseStoreFile?.exists() == true
 
 android {
     namespace = "com.altomedia.tvtindo"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.altomedia.tvtindo"
         minSdk = 21
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
+        // Repo GitHub yang dipakai OTA: tag `vX.Y.Z` + asset `.apk` wajib ada.
+        buildConfigField("String", "OTA_REPOSITORY", "\"kdsmedia/TVT2\"")
     }
 
     signingConfigs {
@@ -54,6 +56,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
