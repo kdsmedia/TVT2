@@ -16,4 +16,5 @@ local.properties
 keystore.properties
 __pycache__/
 *.pyc
-ALTOMEDIA/release/
+# ALTOMEDIA/release/ sengaja TIDAK di-ignore: APK/AAB rilis disimpan di repo
+# agar bisa diunduh langsung dan dipakai sebagai asset rilis OTA.
