@@ -17,8 +17,8 @@ Repository notes for automated agents working on TVT (Android TV launcher).
 ## Build and verify
 
 The Android SDK is not installed by default. `scripts/build_release.sh`
-bootstraps JDK 21 + SDK (`/opt/android-sdk`, platform 36, build-tools 36.0.0)
-and builds release artifacts.
+bootstraps JDK 21 + SDK (`/opt/android-sdk`, platform 37.0, build-tools 37.0.0)
+and builds release artifacts into `ALTOMEDIA/release/` (tracked in git on purpose).
 
 ```bash
 # One-time local setup
@@ -34,6 +34,27 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 Release signing is optional. `keystore.properties` (gitignored) supplies
 `storeFile`/`storePassword`/`keyAlias`/`keyPassword`; without it the build emits
 `app-release-unsigned.apk` instead of failing.
+
+## OTA updates
+
+`data/ota/` implements the in-app updater:
+
+- `OtaUpdateManager` reads `https://api.github.com/repos/<OTA_REPOSITORY>/releases/latest`
+  with `HttpURLConnection` + `org.json` (no OkHttp/Gson dependency). It picks the first
+  asset ending in `.apk`.
+- `isNewerVersion(remote, local)` compares semver against `BuildConfig.VERSION_NAME`;
+  it is covered by `OtaVersionTest`.
+- `MainActivity.iniciarOta()` polls on every `STARTED` (throttled to one call per hour)
+  and every 6 hours while running, then shows the update dialog.
+- `OtaInstaller` downloads through `DownloadManager` into
+  `getExternalFilesDir(DIRECTORY_DOWNLOADS)` and hands the APK to the system installer via
+  `FileProvider` (`${applicationId}.fileprovider`, paths in `res/xml/file_paths.xml`).
+- Requires `REQUEST_INSTALL_PACKAGES`; silent install is impossible unless the app is
+  device owner, so the system confirmation dialog always appears.
+- `OTA_REPOSITORY` is a `buildConfigField` in `app/build.gradle.kts`; `buildConfig` must
+  stay enabled because the updater reads `VERSION_NAME` from it.
+- Releasing: bump `versionCode`/`versionName`, tag `vX.Y.Z`, attach the APK as a release
+  asset. No tag bump or no `.apk` asset means no popup ever appears.
 
 ## Things to watch out for
 

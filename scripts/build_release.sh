@@ -50,10 +50,10 @@ if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
     (cd "$ANDROID_HOME/cmdline-tools" && unzip -q -o /tmp/cmdtools.zip && rm -rf latest && mv cmdline-tools latest)
 fi
 
-if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then
     SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
     yes | "$SDKMANAGER" --licenses >> "$LOG" 2>&1 || true
-    yes | "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" >> "$LOG" 2>&1 || true
+    yes | "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" >> "$LOG" 2>&1 || true
 fi
 
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
