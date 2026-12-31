@@ -18,6 +18,10 @@ data class OtaRelease(
  */
 class OtaUpdateManager(private val repository: String) {
 
+    private companion object {
+        const val TIMEOUT_MS = 10_000
+    }
+
     suspend fun fetchLatest(): OtaRelease? = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         try {
@@ -31,39 +35,46 @@ class OtaUpdateManager(private val repository: String) {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
 
             val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-
-            val tag = json.optString("tag_name").trim()
-            if (tag.isEmpty()) return@withContext null
-
-            val apkUrl = firstApkUrl(json) ?: return@withContext null
-
-            OtaRelease(
-                version = tag.removePrefix("v").removePrefix("V"),
-                notes = json.optString("body").trim(),
-                apkUrl = apkUrl
-            )
+            parseRelease(body)
         } catch (e: Exception) {
             null
         } finally {
             connection?.disconnect()
         }
     }
+}
 
-    private fun firstApkUrl(json: JSONObject): String? {
-        val assets = json.optJSONArray("assets") ?: return null
-        for (index in 0 until assets.length()) {
-            val asset = assets.optJSONObject(index) ?: continue
-            if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
-            val url = asset.optString("browser_download_url")
-            if (url.isNotEmpty()) return url
-        }
+/**
+ * Dipisah dari jaringan supaya bentuk payload GitHub bisa diuji langsung.
+ */
+internal fun parseRelease(body: String): OtaRelease? {
+    val json = try {
+        JSONObject(body)
+    } catch (e: Exception) {
         return null
     }
 
-    private companion object {
-        const val TIMEOUT_MS = 10_000
+    val tag = json.optString("tag_name").trim()
+    if (tag.isEmpty()) return null
+
+    val assets = json.optJSONArray("assets") ?: return null
+    var apkUrl: String? = null
+    for (index in 0 until assets.length()) {
+        val asset = assets.optJSONObject(index) ?: continue
+        if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
+        val url = asset.optString("browser_download_url")
+        if (url.isNotEmpty()) {
+            apkUrl = url
+            break
+        }
     }
+    if (apkUrl.isNullOrEmpty()) return null
+
+    return OtaRelease(
+        version = tag.removePrefix("v").removePrefix("V"),
+        notes = json.optString("body").trim(),
+        apkUrl = apkUrl
+    )
 }
 
 /** `true` bila [remote] lebih tinggi daripada [local]; keduanya semver `mayor.minor.patch`. */
