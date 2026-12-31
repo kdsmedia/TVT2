@@ -1,0 +1,49 @@
+# AGENTS.md
+
+Repository notes for automated agents working on TVT (Android TV launcher).
+
+## Project shape
+
+- Single Gradle module `:app`, Kotlin only, package `com.altomedia.tvtindo`.
+- AGP 9.x with **built-in Kotlin support**: do not add `org.jetbrains.kotlin.android`.
+  The Kotlin toolchain comes from AGP itself.
+- Versions are centralised in `gradle/libs.versions.toml`; reference them through
+  `libs.*` accessors instead of hardcoding versions in build scripts.
+- `MainActivity` is the whole UI: D-pad focus handling, app grid, shortcuts,
+  banner picker. Preferences live in `data/datastore/SettingsPreferences.kt`.
+- Portuguese/Brazilian identifiers (`carregarGradeDeApps`, `abrirApp`, ...) are
+  intentional; keep naming consistent with the surrounding code.
+
+## Build and verify
+
+The Android SDK is not installed by default. `scripts/build_release.sh`
+bootstraps JDK 21 + SDK (`/opt/android-sdk`, platform 36, build-tools 36.0.0)
+and builds release artifacts.
+
+```bash
+# One-time local setup
+printf 'sdk.dir=/opt/android-sdk\n' > local.properties
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+
+./gradlew --no-daemon assembleDebug      # fastest compile check
+./gradlew --no-daemon assembleRelease    # R8 + resource shrinking + lintVital
+./gradlew --no-daemon testDebugUnitTest  # JVM unit tests
+./gradlew --no-daemon lintDebug          # full lint, SARIF in app/build/reports
+```
+
+Release signing is optional. `keystore.properties` (gitignored) supplies
+`storeFile`/`storePassword`/`keyAlias`/`keyPassword`; without it the build emits
+`app-release-unsigned.apk` instead of failing.
+
+## Things to watch out for
+
+- Layout uses two fixed `1080dp` screens inside a `ScrollView`. Scroll offsets
+  must be derived from view positions (`appsScreen.top`), never hardcoded pixels.
+- Every `startActivity`/`launch` call must tolerate `ActivityNotFoundException`:
+  TV boxes frequently lack Settings sub-screens, DocumentsUI and installers.
+- Use `androidx.appcompat.app.AlertDialog`, not the framework one, so the
+  Material3 theme resolves correctly.
+- `ALTOMEDIA/ALTOMEDIA.jks` is a committed release keystore. Treat it as
+  compromised; rotate before publishing under a new identity.
+- No emulator is available in CI containers (no `/dev/kvm`), so verification is
+  limited to build, lint and unit tests.
